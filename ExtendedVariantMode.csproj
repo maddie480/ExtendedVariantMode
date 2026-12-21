@@ -33,7 +33,7 @@
         <Reference Include="lib-stripped\JungleHelper.dll" Private="false" />
         <Reference Include="lib-stripped\NLua.dll" Private="false" />
 
-        <PackageReference Include="YamlDotNet" Version="16.0.0.0" />
+        <PackageReference Include="YamlDotNet" Version="18.1.2" />
         <PackageReference Include="Mono.Cecil" Version="0.11.6.0" />
     </ItemGroup>
 
