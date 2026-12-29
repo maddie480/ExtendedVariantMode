@@ -11,6 +11,8 @@ using static ExtendedVariants.Module.ExtendedVariantsModule;
 namespace ExtendedVariants.Variants {
     public class WindEverywhere : AbstractExtendedVariant {
 
+        private static Random randomGenerator = new Random();
+        private static int seedModifier = 0;
 
         private static bool snowBackdropAddedByEVM = false;
 
@@ -42,10 +44,11 @@ namespace ExtendedVariants.Variants {
         }
 
         public override void SetRandomSeed(int seed) {
-            Calc.PushRandom(seed);
+            randomGenerator = new Random(seed);
         }
 
         public override void Load() {
+            Everest.Events.LevelLoader.OnLoadingThread += setSeedModifier;
             On.Celeste.Level.LoadLevel += modLoadLevel;
             On.Celeste.Level.TransitionRoutine += modTransitionRoutine;
             Everest.Events.Level.OnExit += onLevelExit;
@@ -67,6 +70,10 @@ namespace ExtendedVariants.Variants {
                 snowBackdropAddedByEVM = false;
                 level.Foreground.Backdrops.RemoveAll(backdrop => backdrop.GetType() == typeof(ExtendedVariantWindSnowFG));
             }
+        }
+
+        private void setSeedModifier(Level level) {
+            seedModifier = GetVariantValue<int>(Variant.SetSeed);
         }
 
         private static void modLoadLevel(On.Celeste.Level.orig_LoadLevel orig, Level self, Player.IntroTypes playerIntro, bool isFromLoader) {
@@ -93,7 +100,12 @@ namespace ExtendedVariants.Variants {
                             WindController.Patterns.RightOnOffFast, WindController.Patterns.Down, WindController.Patterns.Up
                     };
 
-                    selectedPattern = allPatterns[Calc.Random.Next(allPatterns.Length)];
+                    // Set RNG seed if Consistent RNG variant is enabled.
+                    if (GetVariantValue<bool>(Variant.ConsistentRNG)) {
+                        randomGenerator = new Random(level.Bounds.X + level.Bounds.Y + level.Bounds.Width + level.Bounds.Height + seedModifier);
+                    }
+
+                    selectedPattern = allPatterns[randomGenerator.Next(allPatterns.Length)];
                 } else {
                     // pick up the chosen wind pattern
                     selectedPattern = (WindController.Patterns) Enum.Parse(typeof(WindController.Patterns),
