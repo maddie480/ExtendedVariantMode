@@ -66,10 +66,10 @@ namespace ExtendedVariants.Variants {
             killSeekerSlowdownToFixHeart = false;
 
             Level level = self;
-            if (GetVariantValue<bool>(Variant.ConsistentThrowing) == true) {
+                    // Set RNG seed if Consistent RNG variant is enabled.
+            if (GetVariantValue<bool>(Variant.ConsistentRNG)) {
                 randomGenerator = new Random(level.Bounds.X + level.Bounds.Y + level.Bounds.Width + level.Bounds.Height + seedModifier);
             }
-            // SetRandomSeed(level.Bounds.X + level.Bounds.Y + level.Bounds.Width + level.Bounds.Height);
             
             Player player = level.Tracker.GetEntity<Player>();
 
